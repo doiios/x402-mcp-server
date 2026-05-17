@@ -185,6 +185,18 @@ That's the entire API surface. One function, one price, one Stellar address.
 
 See `src/tools/index.ts` for three working examples.
 
+## Included Example Tools
+
+`src/tools/index.ts` exports three paid tools through `ALL_TOOLS`. All three read their payment destination from `process.env.STELLAR_PUBLIC_KEY`, falling back to a placeholder while you are setting up the template.
+
+| Tool | Price | Input | Output |
+|------|-------|-------|--------|
+| `paid_echo` | `0.001` USDC | `message` string | Echoes the supplied message. |
+| `paid_word_count` | `0.005` USDC | `text` string | Returns word, character, and sentence counts as JSON. |
+| `paid_sentiment` | `0.01` USDC | `text` string | Returns a simple stub sentiment score and label as JSON. |
+
+`paid_sentiment` is intentionally a stub: replace the handler body with your preferred NLP model or API call when you are ready to ship a production scorer.
+
 ---
 
 ## Stellar Testnet Setup
