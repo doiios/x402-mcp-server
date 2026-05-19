@@ -150,6 +150,8 @@ That's the entire API surface. One function, one price, one Stellar address.
 
 ## x402 Payment Flow (detailed)
 
+For the reviewer-focused sequence diagram, JSON payload examples, facilitator-vs-local verification notes, replay mitigations, and acceptance checklist, see [docs/x402-flow.md](docs/x402-flow.md).
+
 | Step | Actor | Action |
 |------|-------|--------|
 | 1 | Agent | Calls tool via MCP without payment |
