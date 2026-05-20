@@ -42,6 +42,8 @@ export interface AssetDescriptor {
 export interface PaymentProof {
   scheme: "exact";
   network: "stellar-testnet" | "stellar-mainnet";
+  /** Optional paid resource URL copied from the 402 payload, including ?session=... */
+  resource?: string;
   /** base64-encoded signed transaction envelope */
   signature: string;
   /** XDR transaction envelope */
