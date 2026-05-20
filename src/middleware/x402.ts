@@ -30,12 +30,13 @@ const sessions = new Map<string, PaymentSession>();
 const SESSION_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 /** Prune expired sessions every minute */
-setInterval(() => {
+const sessionPruneTimer = setInterval(() => {
   const now = Date.now();
   for (const [id, session] of sessions) {
     if (session.expiresAt < now) sessions.delete(id);
   }
 }, 60_000);
+sessionPruneTimer.unref?.();
 
 // ─────────────────────────────────────────────
 //  402 Response Builder
@@ -248,9 +249,12 @@ function errorResult(message: string): ToolResult {
 function extractSessionId(proof: PaymentProof): string | undefined {
   // Agents embed the resource URL from the 402 payload into the proof
   // resource field: mcp://tool/<name>?session=<uuid>
-  // We don't have a resource field on PaymentProof directly, so we
-  // encode it in a small wrapper when we build the X-PAYMENT header.
-  // This is handled by the reference agent client in examples/.
-  void proof; // currently sessionless verification via facilitator
-  return undefined;
+  if (!proof.resource) return undefined;
+
+  try {
+    const resourceUrl = new URL(proof.resource);
+    return resourceUrl.searchParams.get("session") ?? undefined;
+  } catch {
+    return undefined;
+  }
 }

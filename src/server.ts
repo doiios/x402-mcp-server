@@ -7,6 +7,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { ALL_TOOLS } from "./tools/index.js";
 import { logger } from "./utils/logger.js";
@@ -44,13 +45,24 @@ export function createServer(): McpServer {
  * request metadata (if the agent passed one).
  */
 function registerTools(server: McpServer, tools: PaidTool[]): void {
+  const registerTool = server.registerTool.bind(server) as (
+    name: string,
+    config: { description: string; inputSchema: Record<string, z.ZodTypeAny> },
+    cb: (
+      input: Record<string, unknown>,
+      extra: Record<string, unknown> | undefined
+    ) => Promise<CallToolResult>
+  ) => unknown;
+
   for (const tool of tools) {
     const zodSchema = buildZodSchema(tool.inputSchema.properties);
 
-    server.tool(
+    registerTool(
       tool.name,
-      tool.description,
-      zodSchema,
+      {
+        description: tool.description,
+        inputSchema: zodSchema,
+      },
       async (input, extra) => {
         // Extract X-PAYMENT header from MCP request metadata
         const meta = extra as Record<string, unknown> | undefined;
@@ -63,7 +75,7 @@ function registerTools(server: McpServer, tools: PaidTool[]): void {
 
         logger.info("Tool called", { tool: tool.name, hasPayment: !!paymentHeader });
 
-        return tool.call(input as Record<string, unknown>, paymentHeader);
+        return tool.call(input as Record<string, unknown>, paymentHeader) as Promise<CallToolResult>;
       }
     );
 
